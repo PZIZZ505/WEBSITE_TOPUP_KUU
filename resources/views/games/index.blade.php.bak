@@ -1,0 +1,196 @@
+@extends('layouts.app')
+
+@section('content')
+    <div class="container mx-auto px-4">
+        <h1 class="page-title text-4xl font-extrabold text-center text-white mb-6">Top Up & Voucher</h1>
+
+        <div class="category mb-6">
+            <h2 class="category-title text-2xl font-semibold text-white mb-3">Kategori</h2>
+            <div class="flex space-x-3 overflow-x-auto pb-2">
+                <a href="{{ route('games.index') }}" class="px-4 py-2 bg-gray-800 text-white rounded-md">Semua</a>
+                <a href="{{ route('games.index', ['category' => 'mobile']) }}" class="px-4 py-2 bg-gray-800 text-white rounded-md">Mobile</a>
+                <a href="{{ route('games.index', ['category' => 'pc']) }}" class="px-4 py-2 bg-gray-800 text-white rounded-md">PC</a>
+                <a href="{{ route('games.index', ['category' => 'voucher']) }}" class="px-4 py-2 bg-gray-800 text-white rounded-md">Voucher</a>
+            </div>
+        </div>
+
+        <div class="game-container flex flex-wrap -mx-2">
+            @foreach($games as $game)
+                @php
+                    $imageUrl = null;
+                    if ($game->image && file_exists(public_path($game->image))) {
+                        $imageUrl = asset($game->image);
+                    } else {
+                        $uploadsPath = public_path('uploads/games/' . basename($game->image));
+                        if ($game->image && file_exists($uploadsPath)) {
+                            $imageUrl = asset('uploads/games/' . basename($game->image));
+                        } else {
+                            $imageUrl = asset('uploads/games/placeholder.svg');
+                        }
+                    }
+                @endphp
+
+                <div class="w-56 px-2 mb-4">
+                    <a href="{{ route('games.show', $game) }}" class="game-card block bg-gray-900 rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-150">
+                        <div class="game-image h-44 bg-gray-800">
+                            <img src="{{ $imageUrl }}" alt="{{ $game->name }}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-3">
+                            <div class="game-name text-lg font-medium text-white">{{ $game->name }}</div>
+                            @if($game->category)
+                                <div class="text-xs text-gray-400 mt-1">{{ $game->category }}</div>
+                            @endif
+                        </div>
+                    </a>
+                </div>
+            @endforeach
+        </div>
+
+        <div class="mt-8 text-center">
+            {{ $games->links() }}
+        </div>
+    </div>
+
+    <style>
+        .page-title { font-size: 32px; }
+        .category-title { font-size: 28px; }
+        .game-container { gap: 0.75rem; }
+        .game-card { width: 220px; height: 280px; }
+        .game-image img { height: 180px; }
+        .game-name { font-size: 18px; font-weight: 400; }
+    </style>
+@endsection
+@extends('layouts.app')
+
+@section('title', 'Daftar Game')
+
+@section('content')
+
+<div class="py-10">
+
+<style>
+    .page-title {
+        font-size: 36px;
+        font-weight: 900;
+        letter-spacing: 3px;
+        color: #c084fc;
+        margin-bottom: 12px;
+        text-align: center;
+        text-shadow: 0 0 20px rgba(192, 132, 252, 0.9), 0 0 40px rgba(168, 85, 247, 0.6);
+    }
+
+    .category-title {
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: #ec4899;
+        margin: 28px 0 22px 0;
+        text-align: center;
+        text-shadow: 0 0 12px rgba(236, 72, 153, 0.6), 0 0 22px rgba(244, 114, 182, 0.4);
+    }
+
+    .game-container {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 40px;
+        width: 100%;
+        margin-bottom: 60px;
+        justify-items: center;
+    }
+
+    /* Card dark mode */
+    .game-card {
+        width: 260px;
+        height: 340px;
+        background: rgba(26, 11, 46, 0.6);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(168, 85, 247, 0.25);
+        border-radius: 28px;
+        box-shadow: 0 12px 30px rgba(168, 85, 247, 0.18), inset 0 1px 0 rgba(255,255,255,0.02);
+        text-align: center;
+        padding: 22px;
+        transition: 0.3s;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+    }
+
+    .game-card:hover {
+        transform: scale(1.07);
+        box-shadow: 0 0 25px rgba(168, 85, 247, 0.6), 0 0 50px rgba(192, 132, 252, 0.3);
+        border-color: #a855f7;
+    }
+
+    .game-card img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        background: #1a1a1a;
+        border-radius: 12px;
+        border: 3px solid rgba(45,45,68,0.6);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    }
+
+    .game-name {
+        margin-top: 14px;
+        font-size: 16px;
+        color: white;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .game-container { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+        .game-container { grid-template-columns: repeat(1, 1fr); }
+        .game-card { width: 320px; }
+    }
+
+    a.game-link:hover .game-name {
+        color: #c084fc;
+        text-shadow: 0 0 10px rgba(192, 132, 252, 0.8);
+    }
+</style>
+
+<h1 class="page-title">DAFTAR GAME & E-WALLET</h1>
+
+<!-- Game Section -->
+<h2 class="category-title">🎮 TOP UP GAME</h2>
+<div class="game-container">
+    @foreach ($games->where('category', 'game') as $game)
+        @php
+            // Resolve image path: support either stored as 'uploads/games/xxx.jpg' or just filename
+            $imgPath = null;
+            if ($game->image) {
+                // direct path stored
+                if (file_exists(public_path($game->image))) {
+                    $imgPath = asset($game->image);
+                }
+                // filename only (saved by upload logic)
+                elseif (file_exists(public_path('uploads/games/' . $game->image))) {
+                    $imgPath = asset('uploads/games/' . $game->image);
+                }
+            }
+            // fallback placeholder
+            if (! $imgPath) {
+                $imgPath = asset('uploads/games/placeholder.svg');
+            }
+        @endphp
+
+        <a href="{{ url('/topup/' . $game->id) }}" class="game-link" style="text-decoration:none;">
+            <div class="game-card">
+                <img src="{{ $imgPath }}" alt="{{ $game->title }}">
+                <p class="game-name">{{ $game->title }}</p>
+            </div>
+        </a>
+    @endforeach
+</div>
+
+
+
+</div>
+
+@endsection
